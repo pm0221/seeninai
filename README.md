@@ -12,12 +12,6 @@
 
 ---
 
-## Live Deployment
-
-- **Live Web App:** https://seeninai-production.up.railway.app
-- **GitHub Repository:** https://github.com/pm0221/seeninai
-
----
 
 ## Problem Statement
 
