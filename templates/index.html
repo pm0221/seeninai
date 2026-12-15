@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeenInAI — AI Visibility Audit Platform</title>
+<link rel="icon" type="image/png" href="/logo-mark.png">
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#080c18;
+ --bg-elev:#0f1629;
+ --bg-soft:#141d34;
+ --border:#233152;
+ --border-hi:#364b7c;
+ --text:#f1f5f9;
+ --muted:#94a3b8;
+ --dim:#64748b;
+ --accent:#6366f1;
+ --accent2:#3b82f6;
+ --green:#10b981;
+ --amber:#f59e0b;
+ --red:#ef4444;
+ --shadow:0 20px 50px rgba(0,0,0,.35);
+}
+body{
+ margin:0;
+ background:
+  radial-gradient(900px 450px at 12% -8%,rgba(99,102,241,.18),transparent 65%),
+  radial-gradient(700px 420px at 90% 0%,rgba(59,130,246,.14),transparent 60%),
+  var(--bg);
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ color:var(--text);
+ min-height:100vh;
+ -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1480px;margin:0 auto;padding:24px 26px 48px}
+header{
+ display:flex;justify-content:space-between;align-items:center;gap:16px;
+ padding:14px 20px;margin-bottom:22px;
+ background:rgba(15,22,41,.82);backdrop-filter:blur(12px);
+ border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);
+}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{
+ width:56px;height:44px;border-radius:12px;padding:6px 8px;
+ background:rgba(14,165,233,.10);border:1px solid rgba(56,189,248,.28);
+ display:grid;place-items:center;
+ box-shadow:0 8px 20px rgba(14,165,233,.18);
+}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.site-footer{
+ margin-top:28px;padding:16px 20px;border-top:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+ font-size:12px;color:var(--muted);
+}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.status{
+ display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+ color:var(--muted);background:#0b1120;border:1px solid var(--border);
+ padding:7px 13px;border-radius:999px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--green);box-shadow:0 0 12px var(--green)}
+
+.grid{display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
+.grid.expanded{grid-template-columns:1fr}
+.grid.expanded .left-col{display:none}
+
+.card{
+ background:rgba(15,22,41,.92);border:1px solid var(--border);
+ border-radius:16px;box-shadow:var(--shadow);overflow:hidden;
+}
+.card-head{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ padding:15px 20px;border-bottom:1px solid var(--border);
+ background:rgba(20,29,52,.45);
+}
+.card-head h2{font-size:13px;margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#e2e8f0}
+.body{padding:18px 20px}
+
+label{display:block;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+input,select{
+ width:100%;background:#090f1d;border:1px solid var(--border);color:var(--text);
+ padding:11px 13px;border-radius:10px;outline:none;margin-bottom:14px;font-size:13px;
+ transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+
+button{
+ border:1px solid transparent;border-radius:10px;padding:10px 14px;
+ font-size:12px;font-weight:700;color:#fff;background:#1e293b;cursor:pointer;
+ transition:transform .12s,filter .12s,border-color .12s;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 18px rgba(79,70,229,.35)}
+.secondary{background:#162238;border-color:var(--border)}
+.danger{background:#451a24;border-color:#7f1d1d;color:#fecaca}
+.row{display:flex;gap:10px}.row>*{flex:1}
+
+#competitors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.comp{
+ background:#0b1222;border:1px solid var(--border);border-radius:12px;padding:11px;
+ display:flex;gap:9px;align-items:flex-start;
+}
+.comp input{width:auto;margin:3px 0 0;accent-color:var(--accent)}
+.comp .cname{padding:8px 10px;font-size:12px;margin-bottom:7px}
+.comp .curl{padding:8px 10px;font-size:11px;margin-bottom:6px}
+.empty{grid-column:1/-1;color:var(--muted);font-size:12px;padding:16px;border:1px dashed var(--border);border-radius:12px;text-align:center}
+.notice{
+ padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;
+ background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.22);
+ color:#cbd5e1;margin-bottom:14px;
+}
+
+/* Progress Ring + Telemetry */
+.progress-hero{
+ display:grid;grid-template-columns:136px 1fr;gap:20px;align-items:center;
+ padding:16px;border-radius:14px;background:#0a1020;border:1px solid var(--border);
+ margin-bottom:16px;
+}
+.ring-wrap{position:relative;width:128px;height:128px;margin:auto}
+.ring-wrap svg{transform:rotate(-90deg);width:128px;height:128px}
+.ring-bg{fill:none;stroke:#1a2540;stroke-width:10}
+.ring-fg{
+ fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;
+ transition:stroke-dashoffset .45s ease;
+}
+.ring-center{
+ position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+}
+.ring-pct{font-size:26px;font-weight:900;letter-spacing:-.03em}
+.ring-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.telemetry-title{font-size:16px;font-weight:800;margin-bottom:4px}
+.telemetry-sub{font-size:13px;color:#93c5fd;margin-bottom:10px;min-height:18px}
+.eta-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.eta-pill{
+ display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+ padding:5px 11px;border-radius:999px;background:#131c33;border:1px solid var(--border);color:#cbd5e1;
+}
+.eta-pill.accent{border-color:rgba(99,102,241,.45);background:rgba(99,102,241,.14);color:#c7d2fe}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat-mini{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.stat-mini b{display:block;font-size:15px;font-weight:800;color:#f8fafc}
+.stat-mini span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+/* Timeline */
+.phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.phase{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:9px 12px;border-radius:10px;background:#0a1020;border:1px solid var(--border);
+ font-size:12px;transition:border-color .2s,background .2s;
+}
+.phase.active{border-color:var(--accent2);background:rgba(59,130,246,.12);box-shadow:0 0 0 1px rgba(59,130,246,.25)}
+.phase.done{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.07)}
+.phase-left{display:flex;align-items:center;gap:9px;min-width:0}
+.phase-left b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{
+ width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+ font-size:11px;font-weight:800;flex-shrink:0;background:#162038;color:var(--muted);
+}
+.phase.active .ico{background:var(--accent2);color:#fff}
+.phase.done .ico{background:var(--green);color:#042f2e}
+.pstate{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--dim)}
+.phase.active .pstate{color:#93c5fd}
+.phase.done .pstate{color:#34d399}
+
+.console{
+ height:175px;overflow:auto;background:#060a14;border:1px solid var(--border);
+ border-radius:12px;padding:12px 14px;
+ font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cbd5e1;
+}
+.kw-box{
+ margin-bottom:14px;padding:12px 14px;border-radius:12px;
+ background:#0a1020;border:1px solid var(--border);
+}
+.kw-box-head{
+ display:flex;justify-content:space-between;align-items:center;
+ font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+ color:var(--muted);margin-bottom:8px;
+}
+.kw-list{display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow:auto}
+.kw-chip{
+ background:#151f38;border:1px solid var(--border);border-radius:8px;
+ padding:3px 9px;font-size:11px;color:#cbd5e1;
+}
+
+.report-wrap{margin-top:20px}
+.report-tools{display:flex;gap:8px;align-items:center}
+#reportFrame{
+ display:block;width:100%;min-height:760px;height:900px;
+ border:0;background:#09090F;
+}
+.report-empty{
+ padding:48px 24px;text-align:center;color:var(--muted);font-size:13px;background:#09090F;
+}
+
+@media(max-width:1050px){
+ .grid{grid-template-columns:1fr}
+ .stats-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:720px){
+ .app{padding:14px}
+ #competitors,.phases{grid-template-columns:1fr}
+ .progress-hero{grid-template-columns:1fr;text-align:center}
+ .eta-row{justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="brand">
+  <div class="logo"><img src="/logo-mark.png" alt="SeenInAI Logo"></div>
+  <div>
+   <h1>SeenIn<span style="color:#0ea5e9">AI</span></h1>
+   <div class="sub">AI Visibility Audit Platform</div>
+  </div>
+ </div>
+ <div class="status"><span id="dot" class="dot"></span><span id="statusText">Checking backend…</span></div>
+</header>
+
+<div id="mainGrid" class="grid">
+<section class="left-col">
+ <div class="card">
+  <div class="card-head"><h2>Audit Setup</h2></div>
+  <div class="body">
+   <label>Brand Name</label><input id="brand" placeholder="e.g. HDFC Life">
+   <label>Brand Website</label><input id="url" placeholder="https://example.com">
+   <label>Category</label><input id="category" placeholder="e.g. Life Insurance">
+   <div class="row">
+    <button id="discoverBtn" class="secondary">✨ Discover Automatically</button>
+    <button id="resetBtn" class="danger">Reset</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+  <div class="card-head"><h2>Competitors</h2></div>
+  <div class="body">
+   <div id="notice" class="notice">Enter your brand details, then use <b>Discover Automatically</b>. Competitor names are found by Google + Groq; URLs are optional for tracking.</div>
+   <div id="competitors"><div class="empty">No competitors loaded yet.</div></div>
+   <div class="row" style="margin-top:12px">
+    <button id="addBtn" class="secondary">+ Add Manual</button>
+    <button id="startBtn" class="primary">▶ Start Audit</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="right-col">
+ <div class="card">
+  <div class="card-head">
+   <h2>Live Audit Progress &amp; Timeline</h2>
+   <span id="progressText" class="sub" style="margin:0;font-weight:700">Ready</span>
+  </div>
+  <div class="body">
+
+   <div class="progress-hero">
+    <div class="ring-wrap">
+     <svg viewBox="0 0 120 120">
+      <defs>
+       <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6366f1"/>
+        <stop offset="100%" stop-color="#10b981"/>
+       </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="60" cy="60" r="50"/>
+      <circle id="ringFg" class="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+     </svg>
+     <div class="ring-center">
+      <div id="ringPct" class="ring-pct">0%</div>
+      <div class="ring-lbl">Completed</div>
+     </div>
+    </div>
+
+    <div>
+     <div id="heroPhase" class="telemetry-title">Waiting to start audit</div>
+     <div id="heroSub" class="telemetry-sub">Configure brand &amp; competitors on the left, then click Start Audit.</div>
+     <div class="eta-row">
+      <span class="eta-pill accent">⏱ Estimated time remaining: <b id="etaVal">—</b></span>
+      <span class="eta-pill">⌛ Elapsed: <b id="elapsedVal">0s</b></span>
+     </div>
+     <div class="stats-strip">
+      <div class="stat-mini"><b id="stSites">0 / 0</b><span>Sites Scraped</span></div>
+      <div class="stat-mini"><b id="stKws">0</b><span>Keywords Ranked</span></div>
+      <div class="stat-mini"><b id="stQueries">0</b><span>Queries (HC+MC)</span></div>
+      <div class="stat-mini"><b id="stAudited">0 / 0</b><span>Gemini Audited</span></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="phases" id="phases"></div>
+   <div id="kwBox" class="kw-box" style="display:none">
+    <div class="kw-box-head">
+     <span>Final Keywords Used for Query Generation</span>
+     <span id="kwCountLbl">0</span>
+    </div>
+    <div id="kwList" class="kw-list"></div>
+   </div>
+   <div class="console" id="console">Waiting for audit…</div>
+  </div>
+ </div>
+
+ <div class="card report-wrap">
+  <div class="card-head">
+   <h2>Live Audit Report</h2>
+   <div class="report-tools">
+    <button id="expandReport" class="secondary">⛶ Expand Full Width</button>
+    <button id="refreshReport" class="secondary">↻ Refresh Report</button>
+    <button id="downloadReport" class="secondary">⬇ Download HTML</button>
+   </div>
+  </div>
+  <div id="reportEmpty" class="report-empty">No report loaded yet. Run an audit or click <b>↻ Refresh Report</b> if a previous report exists.</div>
+  <iframe id="reportFrame" title="Audit Report" style="display:none"></iframe>
+ </div>
+</section>
+</div>
+
+<footer class="site-footer">
+ <div><b>SeenIn<span style="color:#0ea5e9">AI</span></b> — AI Visibility Audit Platform</div>
+ <div>&copy; 2026 Prayag Maru. All rights reserved.</div>
+</footer>
+</div>
+
+<script>
+const BACKEND=window.location.origin;
+const phases=[
+ "Competitor Discovery","Website Scraping","Keyword Extraction","Keyword Ranking (Gemini)",
+ "Context Mining","Category Analysis","Query Generation","Gemini Audit",
+ "Scoring & Analytics","Dashboard Generation"
+];
+const CIRC=314.16;
+let running=false, elapsedTimer=null, runStartMs=null, lastServerPct=0, localEtaSec=null, lastPhaseNum=0;
+
+function $(id){return document.getElementById(id)}
+function log(x){$("console").textContent += "\n"+x; $("console").scrollTop=$("console").scrollHeight}
+function fmtTime(sec){
+ if(sec===null||sec===undefined||isNaN(sec)) return "—";
+ sec=Math.max(0,Math.round(sec));
+ if(sec<60) return sec+"s";
+ const m=Math.floor(sec/60), s=sec%60;
+ return m+"m "+(s<10?"0":"")+s+"s";
+}
+function setRing(pct){
+ const clamped=Math.max(0,Math.min(100,Number(pct)||0));
+ $("ringPct").textContent=Math.round(clamped)+"%";
+ $("ringFg").style.strokeDashoffset=(CIRC*(1-clamped/100)).toFixed(2);
+}
+function renderPhases(current=-1,done=-1){
+ $("phases").innerHTML=phases.map((p,i)=>{
+   const isDone=i<done, isAct=i===current && current>=0 && !isDone;
+   const cls=isDone?"done":(isAct?"active":"");
+   const ico=isDone?"✓":(isAct?"●":(i+1));
+   const state=isDone?"Done":(isAct?"Running":"Queued");
+   return `<div class="phase ${cls}"><div class="phase-left"><span class="ico">${ico}</span><b>${p}</b></div><span class="pstate">${state}</span></div>`;
+ }).join("");
+}
+renderPhases();
+
+async function checkBackend(){
+ try{
+  const r=await fetch(BACKEND+"/",{cache:"no-store"});
+  if(!r.ok)throw Error();
+  $("dot").className="dot on"; $("statusText").textContent="Backend connected";
+  $("notice").textContent="Backend connected. Automatic discovery and real audits are available.";
+  return true;
+ }catch(e){
+  $("dot").className="dot"; $("statusText").textContent="Backend offline";
+  $("notice").textContent="Backend is offline. Run: python app.py — you can still add competitors manually.";
+  return false;
+ }
+}
+
+async function loadExistingReportIfReady(){
+ try{
+  const r=await fetch(BACKEND+"/report",{cache:"no-store"});
+  if(r.ok){ showReportFrame(); }
+ }catch(e){}
+}
+
+function showReportFrame(){
+ $("reportEmpty").style.display="none";
+ const f=$("reportFrame");
+ f.style.display="block";
+ f.onload=()=>{
+  try{
+   const h=f.contentWindow.document.documentElement.scrollHeight;
+   if(h>400) f.style.height=(h+30)+"px";
+  }catch(e){}
+ };
+ f.src=BACKEND+"/report?ts="+Date.now();
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+function addCompetitor(name="",url=""){
+ const box=$("competitors");
+ if(box.querySelector(".empty"))box.innerHTML="";
+ const div=document.createElement("div");div.className="comp";
+ div.innerHTML=`<input type="checkbox" checked><div style="flex:1;min-width:0"><input class="cname" placeholder="Competitor name" value="${escapeHtml(name)}"><input class="curl" placeholder="Optional website URL"><small style="display:block;color:var(--dim);font-size:10px;margin:-4px 0 8px">URL optional — name is enough</small><button type="button" class="secondary remove" style="padding:6px 10px;font-size:11px">Remove</button></div>`;
+ div.querySelector(".curl").value=url;
+ div.querySelector(".remove").onclick=()=>div.remove();
+ box.appendChild(div);
+}
+
+$("addBtn").onclick=()=>addCompetitor();
+
+$("discoverBtn").onclick=async()=>{
+ const brand=$("brand").value.trim(), category=$("category").value.trim();
+ if(!brand||!category){alert("Enter Brand Name and Category first.");return}
+ $("discoverBtn").disabled=true; $("discoverBtn").textContent="Discovering…";
+ log("Starting competitor discovery…");
+ try{
+  const r=await fetch(BACKEND+"/discover",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brand_name:brand,brand_url:$("url").value.trim(),category})});
+  const d=await r.json(); if(!r.ok)throw Error(d.detail||"Discovery failed");
+  const found=d.competitors||[];
+  $("competitors").innerHTML="";
+  found.forEach(c=>{
+    if(typeof c === "string") addCompetitor(c,"");
+    else addCompetitor(c.name||"",c.url||"");
+  });
+  $("notice").textContent=found.length
+    ? `Automatically discovered ${found.length} competitor(s). Review/select them before starting.`
+    : "No competitors were discovered. Use + Add Manual.";
+  log(`Competitor discovery completed: ${found.length} competitor(s).`);
+ }catch(e){log("Discovery error: "+e.message);alert(e.message)}
+ $("discoverBtn").disabled=false; $("discoverBtn").textContent="✨ Discover Automatically";
+};
+
+function selectedCompetitors(){
+ return [...document.querySelectorAll(".comp")]
+   .filter(x=>x.querySelector('input[type=checkbox]').checked)
+   .map(x=>({name:x.querySelector(".cname").value.trim(),url:x.querySelector(".curl").value.trim()}))
+   .filter(x=>x.name);
+}
+
+function updateCounts(c){
+ if(!c) return;
+ $("stSites").textContent=`${c.sites_done||0} / ${c.sites_total||0}`;
+ $("stKws").textContent=`${c.keywords_ranked||c.keywords_intersection||0}`;
+ $("stQueries").textContent=`${c.queries_passed||0}`;
+ $("stAudited").textContent=`${c.queries_audited||0} / ${c.queries_passed||0}`;
+ if(Array.isArray(c.final_keywords)&&c.final_keywords.length){
+  $("kwBox").style.display="block";
+  $("kwCountLbl").textContent=`${c.final_keywords.length} keywords`;
+  $("kwList").innerHTML=c.final_keywords.map(k=>`<span class="kw-chip">${escapeHtml(k)}</span>`).join("");
+ }
+}
+
+function startElapsedClock(){
+ if(elapsedTimer) clearInterval(elapsedTimer);
+ runStartMs=Date.now();
+ elapsedTimer=setInterval(()=>{
+  if(!running) return;
+  $("elapsedVal").textContent=fmtTime((Date.now()-runStartMs)/1000);
+  if(localEtaSec!==null && localEtaSec>1){
+   localEtaSec=Math.max(1, localEtaSec-1);
+   $("etaVal").textContent="~"+fmtTime(localEtaSec);
+  }
+ },1000);
+}
+
+function startProgress(){
+ if(window.auditEventSource) window.auditEventSource.close();
+ window.auditEventSource=new EventSource(BACKEND+"/progress");
+ window.auditEventSource.onmessage=e=>{
+  try{
+   const d=JSON.parse(e.data);
+   const pNum=Number(d.current_phase)||0;
+   const idx=Math.max(0,Math.min(phases.length-1,pNum-1));
+   const done=d.status==="done"?phases.length:Math.max(0,pNum-1);
+   renderPhases(pNum>0?idx:-1,done);
+
+   const pct=d.status==="done"?100:(Number(d.progress_pct)||Math.round((idx/phases.length)*100));
+   lastServerPct=pct;
+   setRing(pct);
+
+   $("heroPhase").textContent=pNum>0?`Phase ${pNum} of ${phases.length}: ${d.phase_name||phases[idx]}`:"Initializing audit…";
+   $("heroSub").textContent=d.sub_step||d.status||"";
+   $("progressText").textContent=d.phase_name?`${d.phase_name} — ${Math.round(pct)}%`:d.status;
+   if(d.eta_seconds!==null&&d.eta_seconds!==undefined){
+    const sEta=Number(d.eta_seconds);
+    if(d.status==="done"){
+     localEtaSec=0; $("etaVal").textContent="0s";
+    } else if(localEtaSec===null || (pNum===8 && lastPhaseNum!==8)){
+     localEtaSec=sEta;
+     $("etaVal").textContent="~"+fmtTime(localEtaSec);
+    } else {
+     // Smoothly blend server ETA with local 1s countdown so it never jumps wildly
+     localEtaSec=Math.round(localEtaSec*0.65 + sEta*0.35);
+     $("etaVal").textContent="~"+fmtTime(localEtaSec);
+    }
+   }
+   lastPhaseNum=pNum;
+   updateCounts(d.counts);
+
+   if(Array.isArray(d.log)&&d.log.length){
+    $("console").textContent=d.log.join("\n");
+    $("console").scrollTop=$("console").scrollHeight;
+   }
+   if(d.status==="done"){
+    running=false; clearInterval(elapsedTimer);
+    $("startBtn").disabled=false; $("startBtn").textContent="▶ Start Audit";
+    $("etaVal").textContent="Done";
+    showReportFrame();
+    window.auditEventSource.close();
+   }
+   if(d.status==="error"){
+    running=false; clearInterval(elapsedTimer);
+    $("startBtn").disabled=false; $("startBtn").textContent="▶ Start Audit";
+    $("heroPhase").textContent="Audit encountered an error";
+    $("heroSub").textContent=d.error||"Audit failed";
+    alert(d.error||"Audit failed");
+    window.auditEventSource.close();
+   }
+  }catch(err){}
+ };
+ window.auditEventSource.onerror=()=>{};
+}
+
+$("startBtn").onclick=async()=>{
+ if(running)return;
+ const brand=$("brand").value.trim(),url=$("url").value.trim(),category=$("category").value.trim(),competitors=selectedCompetitors();
+ if(!brand||!url||!category){alert("Enter Brand Name, Website and Category.");return}
+ if(!competitors.length){alert("Discover or add at least one competitor.");return}
+ if(!(await checkBackend())){alert("Backend is offline. Run 'python app.py' first.");return}
+ running=true;
+ localEtaSec=1260; lastPhaseNum=0;
+ $("startBtn").disabled=true; $("startBtn").textContent="Running…";
+ $("console").textContent="Starting audit…";
+ $("kwBox").style.display="none"; $("kwList").innerHTML="";
+ setRing(1);
+ $("etaVal").textContent="~21m 00s";
+ $("elapsedVal").textContent="0s";
+ $("heroPhase").textContent="Starting Audit Pipeline…";
+ $("heroSub").textContent="Preparing website scraping & competitor analysis";
+ renderPhases(0,0);
+ startElapsedClock();
+ try{
+  const r=await fetch(BACKEND+"/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brand_name:brand,brand_url:url,category,competitors})});
+  const d=await r.json();if(!r.ok)throw Error(d.detail||"Could not start audit");
+  log(`Audit started with ${competitors.length} competitor(s).`);
+  startProgress();
+ }catch(e){
+  running=false;clearInterval(elapsedTimer);
+  $("startBtn").disabled=false;$("startBtn").textContent="▶ Start Audit";
+  alert(e.message);log("Start error: "+e.message);
+ }
+};
+
+$("expandReport").onclick=()=>{
+ const g=$("mainGrid");
+ const expanded=g.classList.toggle("expanded");
+ $("expandReport").textContent=expanded?"✕ Exit Full Width":"⛶ Expand Full Width";
+};
+$("refreshReport").onclick=()=>showReportFrame();
+$("downloadReport").onclick=async()=>{
+ try{
+  const r=await fetch(BACKEND+"/download");
+  if(!r.ok)throw Error("Report is not ready");
+  const blob=await r.blob();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="SeenInAI_Visibility_Report.html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ }catch(e){alert(e.message)}
+};
+$("resetBtn").onclick=async()=>{try{await fetch(BACKEND+"/reset",{method:"POST"});}catch(e){};location.reload()};
+
+document.addEventListener("click",e=>{
+ const a=e.target.closest("a"); if(!a)return;
+ if(a.target==="_blank"){e.preventDefault();a.removeAttribute("target");}
+},true);
+
+checkBackend();
+loadExistingReportIfReady();
+</script>
+</body>
+</html>

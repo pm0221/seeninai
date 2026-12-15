@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.py[cod]
+.git/
+chrome_profile/
+chroma_db/
+outputs/
+Output_Print/
+Rsaerch paper/
+Audit.rar
+NEW APPROACH.pdf
+error_log.txt
