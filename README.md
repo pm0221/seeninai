@@ -39,26 +39,9 @@ Most brands have **zero visibility** into whether AI assistants mention them, wh
 
 ## System Architecture
 
-```text
-+-----------------------------------------------------------------------------+
-|                        SeenInAI Web Dashboard (FastAPI)                     |
-|   Brand + URL + Category Input  -->  Live SSE Progress Ring, ETA & Report   |
-+--------------------------------------┬--------------------------------------+
-                                       |
-                                       ▼
-+-----------------------------------------------------------------------------+
-|                     10-Phase AI Visibility Pipeline                         |
-|                                                                             |
-|  [1] Competitor Discovery & URL Resolution  (competitor_finder.py)          |
-|   └─► [2] Multi-Site Scraping               (website_scraper.py / Crawl4AI) |
-|        └─► [3] Keyword Extraction & Scope   (keyword_extractor / intersect) |
-|             └─► [4] Category Ranking Top 65% (keyword_ranker.py)            |
-|                  └─► [5] Consumer Mining    (context_miner: Reddit/PAA)     |
-|                       └─► [6-7] Natural Query Gen (query_generator / Groq)  |
-|                            └─► [8] 3-Pass AI Audit (gemini_auditor.py)      |
-|                                 └─► [9-10] Scoring, SOV & HTML Report       |
-+-----------------------------------------------------------------------------+
-```
+<div align="center">
+  <img src="static/architecture.jpg" alt="SeenInAI — Web Dashboard & 10-Phase AI Visibility Pipeline Architecture" width="100%" />
+</div>
 
 ---
 
